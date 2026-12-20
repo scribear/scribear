@@ -11,6 +11,7 @@ import {
   recordLatency,
 } from '@scribear/transcription-content-store';
 
+import { appSurface } from '#src/app/room-route';
 import type { RootState } from '#src/store/store';
 
 import { KioskService } from '../services/kiosk-service';
@@ -65,6 +66,13 @@ export const createKioskMiddleware =
   (store) => {
     _activeKioskService?.removeAllListeners();
     _activeKioskService?.stop();
+
+    // Room routes own their own KioskService (controllers) or none (display).
+    // Starting a second source session on those tabs would steal the mic.
+    if (appSurface() !== 'kiosk' || import.meta.env.MODE === 'test') {
+      _activeKioskService = null;
+      return (next) => (action) => next(action);
+    }
 
     const kioskService = new KioskService(microphoneService);
     _activeKioskService = kioskService;

@@ -28,6 +28,8 @@ export interface ThemeCustomizationMenuProps {
   // Callback invoked when the user selects a preset theme. Receives a ThemeColors object containing
   // all three color values (backgroundColor, accentColor, transcriptionColor) to apply at once.
   applyPresetTheme: (theme: ThemeColors) => void;
+  // When false, the section stays open and preset swatches are shown in place.
+  collapsible?: boolean;
 }
 
 /**
@@ -41,9 +43,14 @@ export const ThemeCustomizationMenu = ({
   setAccentColor,
   setTranscriptionColor,
   applyPresetTheme,
+  collapsible = true,
 }: ThemeCustomizationMenuProps) => {
   return (
-    <DrawerMenuGroup summary="Theme Customization" icon={<FormatPaintIcon />}>
+    <DrawerMenuGroup
+      summary="Theme Customization"
+      icon={<FormatPaintIcon />}
+      collapsible={collapsible}
+    >
       <BackgroundColorSelector
         backgroundColor={backgroundColor}
         setBackgroundColor={setBackgroundColor}
@@ -61,7 +68,10 @@ export const ThemeCustomizationMenu = ({
         accentColor={accentColor}
         transcriptionColor={transcriptionColor}
       />
-      <PresetThemeSelector applyPresetTheme={applyPresetTheme} />
+      <PresetThemeSelector
+        applyPresetTheme={applyPresetTheme}
+        inline={!collapsible}
+      />
     </DrawerMenuGroup>
   );
 };

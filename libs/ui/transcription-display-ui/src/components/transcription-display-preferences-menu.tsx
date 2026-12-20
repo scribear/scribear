@@ -67,6 +67,15 @@ export interface TranscriptionDisplayPrefsMenuProps {
   getNumDisplayLinesBounds: (
     containerHeightPx: number,
   ) => NumDisplayLinesBounds;
+  // Room display stores font size as a percent of the caption area, so it
+  // supplies its own control and hides the pixel slider.
+  hideFontSizeControl?: boolean;
+  // Room display stores vertical position as its own percent slider.
+  hideVerticalPositionControl?: boolean;
+  // Show vertical position as a percent of the caption height.
+  verticalPositionAsPercent?: boolean;
+  // When false, the section stays open instead of starting collapsed.
+  collapsible?: boolean;
 }
 
 /**
@@ -85,19 +94,35 @@ export const TranscriptionDisplayPreferencesMenu = ({
   getBoundedDisplayPreferences,
   getVerticalPositionBoundsPx,
   getNumDisplayLinesBounds,
+  hideFontSizeControl = false,
+  hideVerticalPositionControl = false,
+  verticalPositionAsPercent = false,
+  collapsible = true,
 }: TranscriptionDisplayPrefsMenuProps) => {
   return (
-    <DrawerMenuGroup summary="Transcription Text" icon={<SubtitlesIcon />}>
-      <FontSizeControl fontSizePx={fontSizePx} setFontSizePx={setFontSizePx} />
+    <DrawerMenuGroup
+      summary="Transcription Text"
+      icon={<SubtitlesIcon />}
+      collapsible={collapsible}
+    >
+      {hideFontSizeControl ? null : (
+        <FontSizeControl
+          fontSizePx={fontSizePx}
+          setFontSizePx={setFontSizePx}
+        />
+      )}
       <LineHeightControl
         lineHeightMultipler={lineHeightMultipler}
         setLineHeightMultipler={setLineHeightMultipler}
       />
-      <VerticalPositionControl
-        getVerticalPositionBoundsPx={getVerticalPositionBoundsPx}
-        getBoundedDisplayPreferences={getBoundedDisplayPreferences}
-        setTargetVerticalPositionPx={setTargetVerticalPositionPx}
-      />
+      {hideVerticalPositionControl ? null : (
+        <VerticalPositionControl
+          getVerticalPositionBoundsPx={getVerticalPositionBoundsPx}
+          getBoundedDisplayPreferences={getBoundedDisplayPreferences}
+          setTargetVerticalPositionPx={setTargetVerticalPositionPx}
+          displayAsPercent={verticalPositionAsPercent}
+        />
+      )}
       <NumDisplayLinesControl
         getNumDisplayLinesBounds={getNumDisplayLinesBounds}
         getBoundedDisplayPreferences={getBoundedDisplayPreferences}

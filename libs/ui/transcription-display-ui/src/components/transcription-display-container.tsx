@@ -71,6 +71,9 @@ export interface TranscriptionDisplayContainerProps {
   // shares the screen with something else (e.g. the translated caption panel),
   // so the two divide one viewport rather than each claiming all of it.
   fillParentHeight?: boolean;
+  // Outer padding around the caption area. Defaults to theme spacing `2`.
+  // Room passes a viewport-scaled clamp so small windows keep usable caption height.
+  contentPadding?: number | string;
   // Whether this region announces new text to assistive technology. Defaults to true.
   // Set false when another region on the page (e.g. translated captions) is the
   // one the reader has chosen to follow - two live regions carrying the same
@@ -97,12 +100,16 @@ export const TranscriptionDisplayContainer = ({
   lineHeightPx,
   getBoundedDisplayPreferences,
   fillParentHeight = false,
+  contentPadding = 2,
   announceUpdates = true,
   idleReengageMs = null,
 }: TranscriptionDisplayContainerProps) => {
-  const { containerHeightPx, setContainerHeightPx } =
+  const { containerHeightPx, setContainerHeightPx, setContainerWidthPx } =
     useTranscriptionDisplayHeight();
-  const containerRef = useContainerHeight(setContainerHeightPx);
+  const containerRef = useContainerHeight(
+    setContainerHeightPx,
+    setContainerWidthPx,
+  );
 
   const { verticalPositionPx, numDisplayLines } =
     getBoundedDisplayPreferences(containerHeightPx);
@@ -131,7 +138,11 @@ export const TranscriptionDisplayContainer = ({
 
   return (
     <Box
-      sx={{ height: fillParentHeight ? '100%' : '100dvh', width: '100%', p: 2 }}
+      sx={{
+        height: fillParentHeight ? '100%' : '100dvh',
+        width: '100%',
+        p: contentPadding,
+      }}
     >
       <Box ref={containerRef} sx={{ height: '100%' }}>
         <Stack direction="row">

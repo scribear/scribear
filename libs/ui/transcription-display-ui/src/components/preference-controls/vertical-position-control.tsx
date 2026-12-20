@@ -37,16 +37,36 @@ interface VerticalPositionControlProps {
   ) => BoundedDisplayPreferences;
   // Callback to update the target vertical position. Receives the new pixel value (debounced).
   setTargetVerticalPositionPx: (value: number) => void;
+  // Room settings show the offset as a percent of the caption height.
+  displayAsPercent?: boolean;
 }
 
 /**
  * Slider for adjusting the vertical position of the transcription text within the container.
  * Disabled when the container is too small to allow positioning.
  */
+/** Maps a pixel offset onto 0–100 across the range the captions can actually move. */
+const pxToTravelPercent = (
+  px: number,
+  minPx: number,
+  maxPx: number,
+): number => {
+  const span = maxPx - minPx;
+  if (span <= 0) return 0;
+  return Math.round(((px - minPx) / span) * 100);
+};
+
+const travelPercentToPx = (
+  percent: number,
+  minPx: number,
+  maxPx: number,
+): number => minPx + (percent / 100) * (maxPx - minPx);
+
 export const VerticalPositionControl = ({
   getVerticalPositionBoundsPx,
   getBoundedDisplayPreferences,
   setTargetVerticalPositionPx,
+  displayAsPercent = false,
 }: VerticalPositionControlProps) => {
   const { containerHeightPx } = useTranscriptionDisplayHeight();
 
@@ -57,14 +77,34 @@ export const VerticalPositionControl = ({
 
   const isDisabled = minVerticalPositionPx === maxVerticalPositionPx;
 
-  const [value, handleChange] = useDebouncedValue(
-    verticalPositionPx,
-    setTargetVerticalPositionPx,
-  );
+  const sliderMin = displayAsPercent ? 0 : minVerticalPositionPx;
+  const sliderMax = displayAsPercent ? 100 : maxVerticalPositionPx;
+  const sliderValue = displayAsPercent
+    ? pxToTravelPercent(
+        verticalPositionPx,
+        minVerticalPositionPx,
+        maxVerticalPositionPx,
+      )
+    : verticalPositionPx;
 
-  const handleSliderChange = (_: Event, sliderValue: number) => {
-    handleChange(sliderValue);
+  const commitValue = (next: number) => {
+    setTargetVerticalPositionPx(
+      displayAsPercent
+        ? travelPercentToPx(next, minVerticalPositionPx, maxVerticalPositionPx)
+        : next,
+    );
   };
+
+  const [value, handleChange] = useDebouncedValue(sliderValue, commitValue);
+
+  const handleSliderChange = (_: Event, next: number) => {
+    handleChange(next);
+  };
+
+  const formatValue = (next: number) =>
+    displayAsPercent
+      ? `${next.toString()} percent of the display height`
+      : `${next.toString()} pixels from top`;
 
   return (
     <>
@@ -77,21 +117,32 @@ export const VerticalPositionControl = ({
         }}
       >
         <Typography sx={{ minWidth: 75, textAlign: 'left' }}>
-          {minVerticalPositionPx} px
+          {displayAsPercent
+            ? `${sliderMin.toString()}%`
+            : `${sliderMin.toString()} px`}
         </Typography>
         <Slider
           aria-label="Vertical position control"
-          getAriaValueText={(v) => `${v.toString()} pixels from top`}
+          getAriaValueText={formatValue}
+          valueLabelFormat={(next) =>
+            displayAsPercent ? `${next.toString()}%` : `${next.toString()} px`
+          }
           valueLabelDisplay="auto"
-          min={minVerticalPositionPx}
-          max={maxVerticalPositionPx}
-          step={TRANSCRIPTION_DISPLAY_CONFG.verticalPositionPx.step}
+          min={sliderMin}
+          max={sliderMax}
+          step={
+            displayAsPercent
+              ? 1
+              : TRANSCRIPTION_DISPLAY_CONFG.verticalPositionPx.step
+          }
           disabled={isDisabled}
           value={value}
           onChange={handleSliderChange}
         />
         <Typography sx={{ minWidth: 75, textAlign: 'right' }}>
-          {maxVerticalPositionPx} px
+          {displayAsPercent
+            ? `${sliderMax.toString()}%`
+            : `${sliderMax.toString()} px`}
         </Typography>
       </Stack>
       <Typography

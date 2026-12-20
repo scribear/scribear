@@ -22,6 +22,11 @@ interface DrawerMenuGroupProps {
   summary: string;
   icon: React.ReactNode;
   children?: React.ReactNode;
+  /**
+   * When false, the group stays open and has no expand control. Defaults to
+   * a collapsed drawer section.
+   */
+  collapsible?: boolean;
 }
 
 /**
@@ -34,9 +39,17 @@ export const DrawerMenuGroup = ({
   icon,
   summary,
   children,
+  collapsible = true,
 }: DrawerMenuGroupProps) => {
   const [isOpen, setIsOpen] = useState(false);
   const contentId = useId();
+  const open = collapsible ? isOpen : true;
+
+  const body = (
+    <Stack id={contentId} sx={{ p: 2 }} direction="column" spacing={1}>
+      {children}
+    </Stack>
+  );
 
   return (
     <Box>
@@ -67,22 +80,20 @@ export const DrawerMenuGroup = ({
           </Typography>
         </Stack>
 
-        <IconButton
-          onClick={() => {
-            setIsOpen(!isOpen);
-          }}
-          aria-label={`${isOpen ? 'Collapse' : 'Expand'} ${summary}`}
-          aria-expanded={isOpen}
-          aria-controls={contentId}
-        >
-          {isOpen ? <ExpandLess /> : <ExpandMore />}
-        </IconButton>
+        {collapsible ? (
+          <IconButton
+            onClick={() => {
+              setIsOpen(!isOpen);
+            }}
+            aria-label={`${isOpen ? 'Collapse' : 'Expand'} ${summary}`}
+            aria-expanded={isOpen}
+            aria-controls={contentId}
+          >
+            {isOpen ? <ExpandLess /> : <ExpandMore />}
+          </IconButton>
+        ) : null}
       </Stack>
-      <Collapse in={isOpen} id={contentId}>
-        <Stack sx={{ p: 2 }} direction="column" spacing={1}>
-          {children}
-        </Stack>
-      </Collapse>
+      {collapsible ? <Collapse in={open}>{body}</Collapse> : body}
       <Divider />
     </Box>
   );

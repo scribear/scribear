@@ -17,3 +17,13 @@ export function clientWebappDisplayUrl(): string {
     return CLIENT_WEBAPP_URL;
   }
 }
+
+/**
+ * Client URL with the join code in the config fragment. Scanning the QR
+ * pre-fills the code on the client webapp.
+ */
+export function buildClientJoinUrl(joinCode: string): string {
+  const config = { clientSessionConfig: { joinCode } };
+  const encoded = btoa(JSON.stringify(config));
+  return `${CLIENT_WEBAPP_URL}#config=${encoded}`;
+}
