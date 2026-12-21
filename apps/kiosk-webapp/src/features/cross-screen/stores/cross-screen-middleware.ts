@@ -40,7 +40,6 @@ import {
   isDisplayTab,
   isRoomSurface,
   isTouchscreenTab,
-  isWallPanelTab,
 } from '#src/app/room-route';
 import {
   setDeviceId,
@@ -116,7 +115,7 @@ const SESSION_ACTION_TYPES: ReadonlySet<string> = new Set<string>([
 // Translation is started on the touchscreen, from the click that still has
 // user activation. Re-applying those actions there would call into the
 // translator again without a gesture, so the touchscreen ignores its own
-// echoes and any snapshot from the wall panel.
+// echoes.
 const TOUCHSCREEN_OWNED_ACTION_TYPES: ReadonlySet<string> = new Set<string>([
   enableTranslation.type,
   disableTranslation.type,
@@ -366,8 +365,6 @@ export const createCrossScreenMiddleware =
         return;
       }
       if (isControllerTab()) sendSettingsSnapshot();
-      // Only the touchscreen produces translations. A wall-panel snapshot
-      // would replace them with an empty list.
       if (isTouchscreenTab()) sendTranslationSnapshot();
     });
 
@@ -380,7 +377,7 @@ export const createCrossScreenMiddleware =
       });
     }
 
-    if (isDisplayTab() || isWallPanelTab()) {
+    if (isDisplayTab()) {
       unregisterCaptionSender = registerCaptionHeightSender(
         ({ heightPx, widthPx, surface }) => {
           broadcastService.send({

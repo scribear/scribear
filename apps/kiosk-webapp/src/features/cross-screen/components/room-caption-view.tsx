@@ -80,8 +80,8 @@ const CaptionBody = ({ surface }: { surface: CaptionSurface }) => {
     lineHeightMultipler,
     containerWidthPx,
   );
-  // Never let rounding push the line box past the measured caption height
-  // (e.g. 100% on an odd height), or descendants clip under overflow:hidden.
+  // Keep the line box inside the measured caption height. Rounding at 50%
+  // and sizes above that would otherwise clip under overflow:hidden.
   const lineHeightPx = Math.min(
     containerHeightPx > 0 ? containerHeightPx : Number.POSITIVE_INFINITY,
     Math.round(fontSizePx * lineHeightMultipler),
@@ -148,7 +148,7 @@ const CaptionBody = ({ surface }: { surface: CaptionSurface }) => {
 };
 
 /**
- * Caption column shared by the audience display and the wall panel.
+ * Caption column for the audience display.
  * Font size is a percent of this surface's own caption height.
  */
 export const RoomCaptionView = ({ surface }: { surface: CaptionSurface }) => (

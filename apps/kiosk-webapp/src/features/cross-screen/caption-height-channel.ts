@@ -1,8 +1,8 @@
 /**
- * Which caption surface measured the size. The touchscreen prefers the
- * audience display over the wall panel when both are open.
+ * Which caption surface measured the size. Only the audience display
+ * reports caption metrics.
  */
-export type CaptionSurface = 'display' | 'wall-panel';
+export type CaptionSurface = 'display';
 
 export interface CaptionMetrics {
   heightPx: number;

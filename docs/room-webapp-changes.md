@@ -7,8 +7,8 @@ now live in `apps/kiosk-webapp`, and `/room/` is served by the kiosk container.
 ## What landed in `apps/kiosk-webapp`
 
 - `/` remains the classic kiosk.
-- `/touchscreen`, `/display`, and `/wall-panel` are the room surfaces.
-- Controller tabs (`/touchscreen`, `/wall-panel`) run `KioskService`.
+- `/touchscreen` and `/display` are the room surfaces.
+- The touchscreen runs `KioskService`.
 - `/display` stays receive-only: device cookie, receive token,
   `transcriptionStreamClient`, and BroadcastChannel settings from the controller.
 - Display preferences stay on the device (`localStorage` + BroadcastChannel).
@@ -18,7 +18,7 @@ now live in `apps/kiosk-webapp`, and `/room/` is served by the kiosk container.
 
 Room caption layout needed a few optional hooks on shared UI:
 
-- caption container width, used to keep 100% font size from clipping a long word
+- caption container width, used to keep the 50% font size from clipping a long word
 - optional caption padding
 - drawer sections that can stay open on the touchscreen settings page
 - `replaceTranslatedSegments`, so a display tab can apply a translation snapshot

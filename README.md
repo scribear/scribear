@@ -9,7 +9,7 @@ Full architecture, protocols, and API reference live in the **[wiki](https://git
 ```
 apps/
   client-webapp/       # viewer — joins a session via a join code, receives transcripts
-  kiosk-webapp/         # source — classic kiosk UI, plus /touchscreen, /display, and /wall-panel
+  kiosk-webapp/         # source — classic kiosk UI, plus /touchscreen and /display
   standalone-webapp/    # all-in-one viewer+source app, no kiosk/client split
   node-server/           # proxies kiosk/client websockets to transcription-service
   session-manager/       # devices, rooms, sessions, auth — issues session tokens

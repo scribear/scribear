@@ -1,21 +1,27 @@
 /**
- * Caption font size is a percent of the largest glyph that still fits inside
- * the caption area: `min(heightFit, widthFit)`.
+ * Caption font size is a percent of twice the largest glyph that still fits
+ * inside the caption area: `2 * min(heightFit, widthFit)`.
  *
  * - `heightFit` — glyph whose line box fills the caption height
  * - `widthFit` — glyph that still fits a long unbreakable word across the width
  *
- * At 100% the painted size is that joint ceiling, so the slider always has
- * headroom and tall-but-narrow panes do not clip words horizontally.
+ * At 50% the painted size is that joint ceiling (the previous 100%). At 100%
+ * the painted size is twice that ceiling.
  */
 
 export const FONT_SIZE_PERCENT_BOUNDS = {
   min: 0,
   max: 100,
   step: 1,
-  // ~32px on the reference 1080×1920 pane once widthFit wins (~171px max).
-  default: 19,
+  // ~32px on the reference 1080×1920 pane once widthFit wins (~171px fit).
+  default: 9,
 } as const;
+
+/**
+ * 100% paints this many times the joint-fit ceiling, so the previous 100%
+ * lands at 50% on the slider.
+ */
+export const FONT_SIZE_PERCENT_SCALE = 2;
 
 /**
  * Height used to convert a legacy pixel font size into a percent, and as the
@@ -97,8 +103,8 @@ const maxFontPxForDisplay = (
   );
 
 /**
- * Converts a pixel font size saved by an older build into a percent of the
- * joint-fit ceiling on the reference 1080×1920 pane.
+ * Converts a pixel font size saved by an older build into a percent of twice
+ * the joint-fit ceiling on the reference 1080×1920 pane.
  */
 export const fontSizePercentFromLegacyPx = (
   fontSizePx: number | undefined,
@@ -111,7 +117,9 @@ export const fontSizePercentFromLegacyPx = (
     REFERENCE_LINE_HEIGHT_MULTIPLIER,
     REFERENCE_DISPLAY_WIDTH_PX,
   );
-  return clampFontSizePercent((fontSizePx / maxFont) * 100);
+  return clampFontSizePercent(
+    (fontSizePx / (FONT_SIZE_PERCENT_SCALE * maxFont)) * 100,
+  );
 };
 
 /**
@@ -145,9 +153,18 @@ export const migrateFontSizePercentFromHeightScale = (
 };
 
 /**
+ * v3 stored percent of the joint-fit ceiling, where 100% was the largest
+ * glyph that still fit. Halve so that size is 50% on the doubled scale.
+ */
+export const migrateFontSizePercentFromJointFitScale = (
+  jointFitPercent: number,
+): number => clampFontSizePercent(jointFitPercent / FONT_SIZE_PERCENT_SCALE);
+
+/**
  * Pixel font size for a caption area of `displayHeightPx` × `displayWidthPx`.
  * Height falls back to {@link REFERENCE_DISPLAY_HEIGHT_PX} before measure.
  * Width is optional: when missing or zero, only the height ceiling applies.
+ * 50% paints the joint-fit ceiling; 100% paints twice that size.
  */
 export const fontSizePxForDisplay = (
   fontSizePercent: number,
@@ -160,5 +177,8 @@ export const fontSizePxForDisplay = (
     lineHeightMultiplier,
     displayWidthPx,
   );
-  return Math.max(0, Math.round((fontSizePercent / 100) * maxFont));
+  return Math.max(
+    0,
+    Math.round((fontSizePercent / 100) * FONT_SIZE_PERCENT_SCALE * maxFont),
+  );
 };

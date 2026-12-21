@@ -7,7 +7,7 @@ export enum BroadcastMessageType {
    * A Redux action mirrored between tabs on this device.
    * The receiving tab dispatches `action` verbatim into its own store.
    * Display settings travel this way and are never sent to the server:
-   * the touchscreen, wall panel, and audience display are one machine.
+   * the touchscreen and audience display are one machine.
    */
   MIRROR_ACTION = 'MIRROR_ACTION',
   /**
@@ -16,7 +16,7 @@ export enum BroadcastMessageType {
    */
   REQUEST_SNAPSHOT = 'REQUEST_SNAPSHOT',
   /**
-   * Caption-area size measured by a display or wall-panel tab, so the
+   * Caption-area size measured by the display tab, so the
    * touchscreen can size layout sliders for that screen.
    */
   DISPLAY_METRICS = 'DISPLAY_METRICS',
@@ -37,7 +37,7 @@ const VALID_MESSAGE_TYPES = new Set<string>(
 );
 
 const isCaptionSurface = (value: unknown): value is CaptionSurface =>
-  value === 'display' || value === 'wall-panel';
+  value === 'display';
 
 function isBroadcastMessage(data: unknown): data is BroadcastMessage {
   if (data === null || typeof data !== 'object') return false;

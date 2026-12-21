@@ -72,9 +72,9 @@ function projectUpcomingSessions(
 }
 
 /**
- * Room controller tabs (`/touchscreen`, `/wall-panel`) run the same
+ * The room controller tab (`/touchscreen`) runs the same
  * {@link KioskService} as the classic kiosk page. This middleware maps that
- * service onto the room UX slice the touchscreen and wall panel already read.
+ * service onto the room UX slice the touchscreen already reads.
  * `/display` stays receive-only and does not start a source session.
  */
 export const createRoomServiceMiddleware =

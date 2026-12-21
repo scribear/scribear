@@ -5,7 +5,7 @@ import Typography from '@mui/material/Typography';
 
 import { QRCodeSVG } from 'qrcode.react';
 
-import { buildClientJoinUrl } from '#src/config/client-webapp-url';
+import { buildRoomClientJoinUrl } from '#src/config/client-webapp-url';
 import { RoomCaptionView } from '#src/features/cross-screen/components/room-caption-view';
 import { selectShowJoinCode } from '#src/features/cross-screen/stores/display-settings-slice';
 import { selectDeviceName } from '#src/features/room-provider/stores/room-config-slice';
@@ -64,7 +64,7 @@ export const DisplayLive = () => {
                 </Typography>
                 <Box sx={{ display: 'flex', justifyContent: 'center', mt: 2 }}>
                   <QRCodeSVG
-                    value={buildClientJoinUrl(joinCode)}
+                    value={buildRoomClientJoinUrl(joinCode)}
                     size={200}
                     title={`QR code to join session, code ${joinCode}`}
                     style={{ width: '100%', height: 'auto', maxWidth: 200 }}

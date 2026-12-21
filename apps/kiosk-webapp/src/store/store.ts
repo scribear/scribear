@@ -84,8 +84,8 @@ export const rootReducer = rememberReducer(reducers);
 export const createAppStore = (microphoneService: MicrophoneService) => {
   const surface = appSurface();
   // Translation on the classic kiosk starts from its own menu. On room
-  // surfaces only the touchscreen downloads a model; display and wall panel
-  // render the segments that tab broadcasts.
+  // surfaces only the touchscreen downloads a model; the display renders
+  // the segments that tab broadcasts.
   const translationService =
     surface === 'kiosk' || isTouchscreenTab() ? new TranslationService() : null;
 

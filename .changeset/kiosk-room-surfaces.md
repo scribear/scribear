@@ -8,7 +8,7 @@
 '@scribear/live-translation-store': patch
 ---
 
-Move the room touchscreen, audience display, and wall panel into the kiosk
+Move the room touchscreen and audience display into the kiosk
 webapp so those screens share the kiosk session and audio stack.
 
 `/room/` is served by the kiosk container. The classic kiosk page stays at `/`

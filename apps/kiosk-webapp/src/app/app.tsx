@@ -3,7 +3,7 @@ import { AppRouter } from './router';
 
 /**
  * Root application component for the kiosk webapp. `/` is the classic kiosk.
- * `/touchscreen`, `/display`, and `/wall-panel` are the room surfaces.
+ * `/touchscreen` and `/display` are the room surfaces.
  */
 export const App = () => {
   return (

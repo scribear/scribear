@@ -10,14 +10,14 @@ import { verticalPositionPxFromPercent } from '#src/features/cross-screen/vertic
 
 /**
  * Room caption layout: font % and vertical % must keep the scroll box inside
- * the measured caption height (the bug that clipped descenders at 100%).
+ * the measured caption height at the old fit size (now 50%).
  */
 describe('caption layout fit', () => {
   it.each([320, 480, 800, 1080])(
-    'keeps a 100%% font and 0%% vertical position inside a %s px caption area',
+    'keeps a 50%% font and 0%% vertical position inside a %s px caption area',
     (height) => {
       const font = fontSizePxForDisplay(
-        100,
+        50,
         height,
         REFERENCE_LINE_HEIGHT_MULTIPLIER,
       );
@@ -39,12 +39,12 @@ describe('caption layout fit', () => {
   it('shrinks the top gap with vertical percent when the font grows', () => {
     const height = 600;
     const smallFont = fontSizePxForDisplay(
-      10,
+      5,
       height,
       REFERENCE_LINE_HEIGHT_MULTIPLIER,
     );
     const largeFont = fontSizePxForDisplay(
-      50,
+      20,
       height,
       REFERENCE_LINE_HEIGHT_MULTIPLIER,
     );

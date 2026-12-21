@@ -1,6 +1,6 @@
 import Typography from '@mui/material/Typography';
 
-import { CLIENT_WEBAPP_URL } from '#src/config/client-webapp-url';
+import { ROOM_CLIENT_WEBAPP_URL } from '#src/config/client-webapp-url';
 
 /**
  * Tells someone who would rather type the join code where to open the client.
@@ -23,7 +23,7 @@ export const ManualJoinHint = () => {
         component="span"
         sx={{ fontWeight: 700, fontFamily: 'monospace' }}
       >
-        {CLIENT_WEBAPP_URL}
+        {ROOM_CLIENT_WEBAPP_URL}
       </Typography>{' '}
       and enter the code
     </Typography>

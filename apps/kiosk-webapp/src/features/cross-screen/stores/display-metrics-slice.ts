@@ -37,13 +37,6 @@ const displayMetricsSlice = createSlice({
       }>,
     ) => {
       if (action.payload.heightPx <= 0) return;
-      // The audience display wins over the wall panel when both are reporting.
-      if (
-        state.surface === 'display' &&
-        action.payload.surface === 'wall-panel'
-      ) {
-        return;
-      }
       state.captionHeightPx = action.payload.heightPx;
       state.captionWidthPx =
         typeof action.payload.widthPx === 'number' && action.payload.widthPx > 0

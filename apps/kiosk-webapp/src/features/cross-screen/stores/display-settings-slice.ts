@@ -8,6 +8,7 @@ import {
   fontSizePercentFromLegacyPx,
   migrateFontSizePercentFromGlyphScale,
   migrateFontSizePercentFromHeightScale,
+  migrateFontSizePercentFromJointFitScale,
 } from '#src/features/cross-screen/font-size-percent';
 import {
   VERTICAL_POSITION_PERCENT_BOUNDS,
@@ -17,7 +18,7 @@ import {
 import type { RootState } from '#src/store/store';
 
 /** Bumped when percent semantics change so rehydrate can migrate once. */
-export const DISPLAY_SETTINGS_LAYOUT_VERSION = 3;
+export const DISPLAY_SETTINGS_LAYOUT_VERSION = 4;
 
 export interface DisplaySettingsState {
   fontSizePercent: number;
@@ -78,6 +79,10 @@ const displaySettingsSlice = createSlice({
         if (fromVersion < 3) {
           // v2: percent of heightFit → joint min(heightFit, widthFit) scale.
           percent = migrateFontSizePercentFromHeightScale(percent);
+        }
+        if (fromVersion < 4) {
+          // v3: 100% was the joint-fit ceiling → 50% on the doubled scale.
+          percent = migrateFontSizePercentFromJointFitScale(percent);
         }
         state.fontSizePercent = clampFontSizePercent(percent);
       } else {

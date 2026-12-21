@@ -1,9 +1,9 @@
 /**
  * Which surface this tab is showing. The classic kiosk stays on `/`.
  * Room screens are additional routes on the same app, so a device can open
- * `/touchscreen`, `/display`, or `/wall-panel` without a second webapp.
+ * `/touchscreen` or `/display` without a second webapp.
  */
-export type AppSurface = 'kiosk' | 'touchscreen' | 'display' | 'wall-panel';
+export type AppSurface = 'kiosk' | 'touchscreen' | 'display';
 
 /**
  * nginx serves this app at `/kiosk/` and `/room/`. React Router needs that
@@ -31,7 +31,6 @@ export function appSurface(): AppSurface {
   const path = appPathname();
   if (path.startsWith('/touchscreen')) return 'touchscreen';
   if (path.startsWith('/display')) return 'display';
-  if (path.startsWith('/wall-panel')) return 'wall-panel';
   return 'kiosk';
 }
 
@@ -47,12 +46,7 @@ export function isTouchscreenTab(): boolean {
   return appSurface() === 'touchscreen';
 }
 
-export function isWallPanelTab(): boolean {
-  return appSurface() === 'wall-panel';
-}
-
-/** Touchscreen and wall panel own the source session. Display is receive-only. */
+/** The touchscreen owns the source session. Display is receive-only. */
 export function isControllerTab(): boolean {
-  const surface = appSurface();
-  return surface === 'touchscreen' || surface === 'wall-panel';
+  return appSurface() === 'touchscreen';
 }

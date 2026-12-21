@@ -31,4 +31,9 @@ describe('room-route', () => {
     expect(appPathname()).toBe('/display');
     expect(appSurface()).toBe('display');
   });
+
+  it('does not treat /wall-panel as a room surface', () => {
+    setPath('/wall-panel');
+    expect(appSurface()).toBe('kiosk');
+  });
 });

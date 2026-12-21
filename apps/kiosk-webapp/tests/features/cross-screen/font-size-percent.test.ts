@@ -13,19 +13,20 @@ import {
   maxFontPxFromWidth,
   migrateFontSizePercentFromGlyphScale,
   migrateFontSizePercentFromHeightScale,
+  migrateFontSizePercentFromJointFitScale,
 } from '#src/features/cross-screen/font-size-percent';
 
 describe('font size percent', () => {
-  it('turns a percent into pixels from the largest font that still fits with line-height', () => {
-    // Without a measured width, only heightFit applies.
+  it('turns a percent into pixels from twice the largest font that still fits with line-height', () => {
+    // Without a measured width, only heightFit applies. 50% is the old 100%.
     expect(
       fontSizePxForDisplay(4, 1080, REFERENCE_LINE_HEIGHT_MULTIPLIER),
-    ).toBe(29);
+    ).toBe(58);
     expect(
       fontSizePxForDisplay(4, 2160, REFERENCE_LINE_HEIGHT_MULTIPLIER),
-    ).toBe(58);
+    ).toBe(115);
     expect(fontSizePxForDisplay(5, 800, REFERENCE_LINE_HEIGHT_MULTIPLIER)).toBe(
-      27,
+      53,
     );
   });
 
@@ -33,12 +34,12 @@ describe('font size percent', () => {
     const maxFont =
       REFERENCE_DISPLAY_HEIGHT_PX / REFERENCE_LINE_HEIGHT_MULTIPLIER;
     expect(fontSizePxForDisplay(4, 0, REFERENCE_LINE_HEIGHT_MULTIPLIER)).toBe(
-      Math.round((4 / 100) * maxFont),
+      Math.round((4 / 100) * 2 * maxFont),
     );
   });
 
-  it('converts a legacy pixel size into a percent of the joint-fit ceiling', () => {
-    // 32 / min(1080/1.5, floor(1920/11.2)) * 100 = 32/171*100 ≈ 19
+  it('converts a legacy pixel size into a percent of twice the joint-fit ceiling', () => {
+    // 32 / (2 * min(1080/1.5, floor(1920/11.2))) * 100 = 32/342*100 ≈ 9
     expect(fontSizePercentFromLegacyPx(32)).toBe(
       FONT_SIZE_PERCENT_BOUNDS.default,
     );
@@ -56,10 +57,10 @@ describe('font size percent', () => {
     expect(clampFontSizePercent(3.6)).toBe(4);
   });
 
-  it('maps 100 percent to a font whose line box fills the caption height', () => {
+  it('maps 50 percent to a font whose line box fills the caption height', () => {
     const height = 800;
     const font = fontSizePxForDisplay(
-      100,
+      50,
       height,
       REFERENCE_LINE_HEIGHT_MULTIPLIER,
     );
@@ -68,6 +69,13 @@ describe('font size percent', () => {
     expect(
       fontSizePxForDisplay(0, 1080, REFERENCE_LINE_HEIGHT_MULTIPLIER),
     ).toBe(0);
+  });
+
+  it('maps 100 percent to twice the font that fills the caption height', () => {
+    const height = 800;
+    expect(
+      fontSizePxForDisplay(100, height, REFERENCE_LINE_HEIGHT_MULTIPLIER),
+    ).toBe(Math.round((2 * height) / REFERENCE_LINE_HEIGHT_MULTIPLIER));
   });
 
   it('migrates old glyph-of-height percents onto the line-fit scale', () => {
@@ -84,14 +92,28 @@ describe('font size percent', () => {
     expect(migrateFontSizePercentFromHeightScale(100)).toBe(100);
   });
 
-  it('scales percent against the joint ceiling so the slider keeps growing', () => {
+  it('halves joint-fit percents so the previous 100 percent becomes 50', () => {
+    expect(migrateFontSizePercentFromJointFitScale(100)).toBe(50);
+    expect(migrateFontSizePercentFromJointFitScale(19)).toBe(10);
+    expect(migrateFontSizePercentFromJointFitScale(0)).toBe(0);
+  });
+
+  it('scales percent against twice the joint ceiling so 50 percent is the old fit size', () => {
     const narrowWidth = 200;
     const widthCeil = maxFontPxFromWidth(narrowWidth);
     expect(widthCeil).toBe(
       Math.floor(narrowWidth / (MAX_UNBROKEN_WORD_CHARS * WIDE_CHAR_WIDTH_EM)),
     );
 
-    // Tall pane: height alone would allow a huge font; width must win at 100%.
+    // Tall pane: height alone would allow a huge font; width must win at 50%.
+    expect(
+      fontSizePxForDisplay(
+        50,
+        1080,
+        REFERENCE_LINE_HEIGHT_MULTIPLIER,
+        narrowWidth,
+      ),
+    ).toBe(widthCeil);
     expect(
       fontSizePxForDisplay(
         100,
@@ -99,12 +121,12 @@ describe('font size percent', () => {
         REFERENCE_LINE_HEIGHT_MULTIPLIER,
         narrowWidth,
       ),
-    ).toBe(widthCeil);
+    ).toBe(widthCeil * 2);
 
     // Mid percents stay proportional — no dead zone from a post-hoc clamp.
     expect(
       fontSizePxForDisplay(
-        50,
+        25,
         1080,
         REFERENCE_LINE_HEIGHT_MULTIPLIER,
         narrowWidth,
@@ -120,6 +142,7 @@ describe('font size percent', () => {
     ).toBe(
       Math.round(
         (FONT_SIZE_PERCENT_BOUNDS.default / 100) *
+          2 *
           maxFontPxFromWidth(REFERENCE_DISPLAY_WIDTH_PX),
       ),
     );
@@ -127,7 +150,7 @@ describe('font size percent', () => {
 
   it('ignores width until the caption area has been measured', () => {
     expect(
-      fontSizePxForDisplay(100, 800, REFERENCE_LINE_HEIGHT_MULTIPLIER, 0),
+      fontSizePxForDisplay(50, 800, REFERENCE_LINE_HEIGHT_MULTIPLIER, 0),
     ).toBe(Math.round(800 / REFERENCE_LINE_HEIGHT_MULTIPLIER));
   });
 });

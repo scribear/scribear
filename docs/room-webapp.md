@@ -1,6 +1,6 @@
 # Room surfaces in the kiosk webapp
 
-How a classroom device runs three screens from `apps/kiosk-webapp`: what stays
+How a classroom device runs the room screens from `apps/kiosk-webapp`: what stays
 in the browser, and what Postgres and Redis are for.
 
 The classic kiosk page is still `/`. Room routes live on the same app so the
@@ -13,7 +13,6 @@ session, audio, and websocket stack is not copied into a second webapp.
 | `/` | Classic kiosk. Source device UI already shipped with ScribeAR. |
 | `/touchscreen` | Host controls. Activation, microphone, mute, schedule, and display settings. |
 | `/display` | Audience captions. Receives transcript text. Shows the join code and QR when the touchscreen has that switch on. |
-| `/wall-panel` | Hallway or podium screen. Can run alone: activation, mute, schedule, rolling captions, join code, and QR. |
 
 In development, Vite serves the kiosk app on port 3001 and proxies
 `/api/session-manager` to port 8001 and `/api/node-server` (including
@@ -26,19 +25,15 @@ flowchart LR
   subgraph device [One room device]
     touch["/touchscreen"]
     display["/display"]
-    wall["/wall-panel"]
   end
 
   touch --- channel["BroadcastChannel\nscribear-room-display"]
   display --- channel
-  wall --- channel
 
   touch --> sm["Session manager :8001"]
   touch --> ns["Node server :8002"]
   display --> sm
   display --> ns
-  wall --> sm
-  wall --> ns
 ```
 
 ## What stays on the device
@@ -52,14 +47,12 @@ Messages on that channel:
 - `MIRROR_ACTION` — a Redux action applied by the other tabs. Covers font size,
   theme, caption layout, join-code visibility, translation segments, and the
   session identity the display needs to paint.
-- `REQUEST_SNAPSHOT` — a tab that just opened asks a controller for the current
-  settings. The touchscreen also sends the translation snapshot. The wall panel
-  does not send an empty translation snapshot.
-- `DISPLAY_METRICS` — caption-area size from `/display` or `/wall-panel`. The
-  touchscreen prefers the display's metrics. Font size is a percent (`0`–`100`)
-  of the largest glyph that still fits with line-height **and** leaves room for
-  a long word across the caption width, so 100% does not clip vertically or
-  horizontally. Vertical position is a percent of free travel under that line
+- `REQUEST_SNAPSHOT` — a tab that just opened asks the touchscreen for the current
+  settings. The touchscreen also sends the translation snapshot.
+- `DISPLAY_METRICS` — caption-area size from `/display`. Font size is a percent (`0`–`100`)
+  of twice the largest glyph that still fits with line-height **and** leaves
+  room for a long word across the caption width. 50% is that fit size; 100% is
+  twice as large. Vertical position is a percent of free travel under that line
   box. Each screen turns the same percents into its own pixels. Until a display
   reports in, sliders assume a 1080×1920 caption area.
 
@@ -76,7 +69,7 @@ flowchart TB
 
   touch["Touchscreen"] --> ls
   touch --> bc
-  bc --> display["Display and wall panel"]
+  bc --> display["Display"]
   display --> bc
 
   touch -->|"activation code"| sm["Session manager"]
@@ -90,17 +83,16 @@ language model download, and the language list is a select because there are
 many languages.
 
 Translation runs only on the touchscreen. The model download needs a user
-gesture. The display and wall panel render the segments the touchscreen
-broadcasts.
+gesture. The display renders the segments the touchscreen broadcasts.
 
-Controller tabs use `KioskService`, the same session and audio client as `/`.
+The touchscreen uses `KioskService`, the same session and audio client as `/`.
 `/display` does not start that service. It exchanges the device cookie for a
 receive-only token and opens `transcriptionStreamClient`.
 
 ## A live session
 
-1. An admin registers the device and assigns it to a room. The touchscreen (or
-   a standalone wall panel) submits the 8-character activation code.
+1. An admin registers the device and assigns it to a room. The touchscreen
+   submits the 8-character activation code.
 2. Session manager stores the device and room in Postgres and sets
    `DEVICE_TOKEN`.
 3. The touchscreen long-polls `scheduleManagement.mySchedule`. Upcoming and
@@ -117,8 +109,8 @@ receive-only token and opens `transcriptionStreamClient`.
    `transcriptionStreamClient`. It does not send audio.
 8. `sessionAuth.fetchJoinCode` returns the current code and the next one. The
    touchscreen refreshes it on a timer. The display shows it only when the
-   local "show join code" setting is on. The QR encodes a client-webapp URL
-   with that code.
+   local "show join code" setting is on. The QR encodes
+   `https://scribear.illinois.edu/client/` with that code.
 
 ```mermaid
 sequenceDiagram

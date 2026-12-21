@@ -8,7 +8,6 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import { MicrophoneService } from '@scribear/microphone-store';
 import { TranscriptionDisplayProvider } from '@scribear/transcription-display-ui';
 
-import { CLIENT_WEBAPP_URL } from '#src/config/client-webapp-url';
 import { setShowJoinCode } from '#src/features/cross-screen/stores/display-settings-slice';
 import { DisplayLive } from '#src/features/display/components/display-live';
 import { setJoinCode } from '#src/features/room-provider/stores/room-service-slice';
@@ -76,6 +75,9 @@ describe('DisplayLive', () => {
 
     expect(screen.getByText(/Join Code: ABC123/)).toBeVisible();
     expect(screen.getByText(/and enter the code/)).toBeVisible();
-    expect(document.body.textContent).toContain(CLIENT_WEBAPP_URL);
+    expect(
+      screen.getByText('https://scribear.illinois.edu/client/'),
+    ).toBeVisible();
+    expect(document.body.textContent).not.toContain('localhost');
   });
 });
