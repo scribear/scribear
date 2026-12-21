@@ -15,6 +15,7 @@ const testTheme = createTheme({
 
 interface Options {
   containerHeightPx?: number;
+  containerWidthPx?: number;
 }
 
 /**
@@ -23,12 +24,17 @@ interface Options {
  */
 export function renderWithProviders(
   ui: ReactNode,
-  { containerHeightPx = 600 }: Options = {},
+  { containerHeightPx = 600, containerWidthPx = 800 }: Options = {},
 ) {
   return render(
     <ThemeProvider theme={testTheme}>
       <TranscriptionDisplayHeightContext.Provider
-        value={{ containerHeightPx, setContainerHeightPx: () => {} }}
+        value={{
+          containerHeightPx,
+          containerWidthPx,
+          setContainerHeightPx: () => undefined,
+          setContainerWidthPx: () => undefined,
+        }}
       >
         {ui}
       </TranscriptionDisplayHeightContext.Provider>

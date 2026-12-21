@@ -6,6 +6,7 @@ import { defineConfig } from 'vite';
 const VENDOR_PACKAGES = [
   'react',
   'react-dom',
+  'react-router-dom',
   '@mui/material',
   '@mui/icons-material',
   '@emotion/react',

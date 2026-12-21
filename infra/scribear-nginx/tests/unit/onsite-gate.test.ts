@@ -53,6 +53,7 @@ const GATED_LOCATIONS: {
   { name: 'site root', header: 'location = / {', denial: 'frontend' },
   { name: 'client-webapp', header: 'location /client/ {', denial: 'frontend' },
   { name: 'kiosk-webapp', header: 'location /kiosk/ {', denial: 'frontend' },
+  { name: 'room surfaces', header: 'location /room/ {', denial: 'frontend' },
   {
     name: 'standalone-webapp',
     header: 'location /standalone/ {',

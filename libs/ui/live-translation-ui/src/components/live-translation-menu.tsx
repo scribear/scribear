@@ -43,6 +43,8 @@ export interface LiveTranslationMenuProps {
   onDisable: () => void;
   // Changes the target language.
   onChangeLanguage: (language: string) => void;
+  // When false, the section stays open instead of starting collapsed.
+  collapsible?: boolean;
 }
 
 /**
@@ -85,6 +87,7 @@ export const LiveTranslationMenu = ({
   onEnable,
   onDisable,
   onChangeLanguage,
+  collapsible = true,
 }: LiveTranslationMenuProps) => {
   const [pendingAction, setPendingAction] = useState<PendingAction | null>(
     null,
@@ -144,7 +147,11 @@ export const LiveTranslationMenu = ({
       : '';
 
   return (
-    <DrawerMenuGroup summary="Translated Captions" icon={<TranslateIcon />}>
+    <DrawerMenuGroup
+      summary="Translated Captions"
+      icon={<TranslateIcon />}
+      collapsible={collapsible}
+    >
       <FormControlLabel
         control={
           <Switch

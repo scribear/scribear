@@ -1,14 +1,14 @@
 import { AppProvider } from './app-provider';
-import { Root } from './root';
+import { AppRouter } from './router';
 
 /**
- * Root application component for the kiosk webapp. Wraps the `Root` page
- * inside `AppProvider`, which supplies all required providers and Redux state.
+ * Root application component for the kiosk webapp. `/` is the classic kiosk.
+ * `/touchscreen` and `/display` are the room surfaces.
  */
 export const App = () => {
   return (
     <AppProvider>
-      <Root />
+      <AppRouter />
     </AppProvider>
   );
 };

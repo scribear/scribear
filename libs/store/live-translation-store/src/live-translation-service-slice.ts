@@ -231,7 +231,8 @@ export const selectTranslationDroppedCaptions = (
 
 /**
  * Redux slice mirroring the {@link TranslationService} into the store. Written
- * exclusively by the live-translation middleware.
+ * by the live-translation middleware, and by a same-device tab that is
+ * applying a snapshot of translations produced elsewhere on that device.
  */
 export const liveTranslationServiceSlice = createSlice({
   name: 'liveTranslationService',
@@ -266,6 +267,16 @@ export const liveTranslationServiceSlice = createSlice({
       pushSample(state.latency.total, waitMs + translateMs);
       state.latency.queuedCaptions = queuedCaptions;
       state.latency.sampleCount += 1;
+    },
+    /**
+     * Replaces the retained segment list. Used when another tab on the same
+     * device sends a snapshot of translations it has already produced.
+     */
+    replaceTranslatedSegments: (
+      state,
+      action: PayloadAction<TranslatedSegment[]>,
+    ) => {
+      state.segments = action.payload.slice(-MAX_RETAINED_SEGMENTS);
     },
     /**
      * Appends one translated segment (or gap marker), trimming the oldest
@@ -308,6 +319,7 @@ export const liveTranslationServiceReducer =
 
 export const {
   setTranslationServiceState,
+  replaceTranslatedSegments,
   appendTranslatedSegment,
   setAvailableTranslationLanguages,
   clearTranslatedSegments,

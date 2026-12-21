@@ -1,14 +1,17 @@
 import { createContext, use } from 'react';
 
 /**
- * Shared container height state used to compute bounded display preferences.
+ * Shared container size state used to compute bounded display preferences and
+ * (for room) width-aware font ceilings.
  */
 interface TranscriptionDisplayHeightContextValue {
   containerHeightPx: number;
+  containerWidthPx: number;
   setContainerHeightPx: (height: number) => void;
+  setContainerWidthPx: (width: number) => void;
 }
 
-// React context object for the transcription display container height. Populated by `TranscriptionDisplayProvider`.
+// React context object for the transcription display container size. Populated by `TranscriptionDisplayProvider`.
 export const TranscriptionDisplayHeightContext =
   createContext<TranscriptionDisplayHeightContextValue | null>(null);
 

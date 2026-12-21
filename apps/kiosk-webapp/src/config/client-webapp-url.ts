@@ -17,3 +17,56 @@ export function clientWebappDisplayUrl(): string {
     return CLIENT_WEBAPP_URL;
   }
 }
+
+/**
+ * Client URL with the join code in the config fragment. Scanning the QR
+ * pre-fills the code on the client webapp.
+ */
+export function buildClientJoinUrl(joinCode: string): string {
+  const config = { clientSessionConfig: { joinCode } };
+  const encoded = btoa(JSON.stringify(config));
+  return `${CLIENT_WEBAPP_URL}#config=${encoded}`;
+}
+
+const PUBLIC_ROOM_CLIENT_WEBAPP_URL = 'https://scribear.illinois.edu/client/';
+
+function isLoopbackClientUrl(url: string): boolean {
+  try {
+    const { hostname } = new URL(url);
+    return (
+      hostname === 'localhost' ||
+      hostname === '127.0.0.1' ||
+      hostname === '[::1]'
+    );
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Address printed on the room display. Audience members type the campus
+ * client, so a local kiosk `.env` that points at localhost still shows this
+ * public URL. A non-local `VITE_CLIENT_WEBAPP_URL` overrides it for another
+ * deployment.
+ */
+export const ROOM_CLIENT_WEBAPP_URL = (() => {
+  const configured = import.meta.env.VITE_CLIENT_WEBAPP_URL;
+  if (
+    typeof configured === 'string' &&
+    configured.length > 0 &&
+    !isLoopbackClientUrl(configured)
+  ) {
+    return configured;
+  }
+  return PUBLIC_ROOM_CLIENT_WEBAPP_URL;
+})();
+
+/**
+ * Room-display QR target. Same join-code fragment as the classic kiosk, on
+ * the public client address.
+ */
+export function buildRoomClientJoinUrl(joinCode: string): string {
+  const config = { clientSessionConfig: { joinCode } };
+  const encoded = btoa(JSON.stringify(config));
+  return `${ROOM_CLIENT_WEBAPP_URL}#config=${encoded}`;
+}

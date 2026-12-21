@@ -9,7 +9,7 @@ Full architecture, protocols, and API reference live in the **[wiki](https://git
 ```
 apps/
   client-webapp/       # viewer — joins a session via a join code, receives transcripts
-  kiosk-webapp/         # source — the device sending audio for a room, shows a join QR code
+  kiosk-webapp/         # source — classic kiosk UI, plus /touchscreen and /display
   standalone-webapp/    # all-in-one viewer+source app, no kiosk/client split
   node-server/           # proxies kiosk/client websockets to transcription-service
   session-manager/       # devices, rooms, sessions, auth — issues session tokens
@@ -31,7 +31,7 @@ deployment/               # Docker Compose stack for running the full system
 
 **New here / just curious / thinking about joining** — start at the wiki [Home](https://github.com/scribear/scribear/wiki/Home) page for the full architecture picture, [`RELEASING.md`](RELEASING.md) for how branches (`staging`/`main`) and releases work, and [`CONTRIBUTING.md`](CONTRIBUTING.md) for the repo-specific rules this codebase has learned the hard way (monitoring guards, long-lived-branch merges, protocol and schema compatibility, accessibility traps).
 
-**Frontend developers** (client-webapp, kiosk-webapp, standalone-webapp, `libs/ui`, `libs/store`) — see the wiki [Developing Frontend](https://github.com/scribear/scribear/wiki/Developing-Frontend) page to get an app running locally, and [Connecting From Frontend](https://github.com/scribear/scribear/wiki/Connecting-From-Frontend) for the session-token/websocket protocol these apps speak.
+**Frontend developers** (client-webapp, kiosk-webapp including the room surfaces, standalone-webapp, `libs/ui`, `libs/store`) — see the wiki [Developing Frontend](https://github.com/scribear/scribear/wiki/Developing-Frontend) page to get an app running locally, and [Connecting From Frontend](https://github.com/scribear/scribear/wiki/Connecting-From-Frontend) for the session-token/websocket protocol these apps speak.
 
 **Backend developers** (node-server, session-manager, transcription-service, scribear-db) — see [Developing Node Server](https://github.com/scribear/scribear/wiki/Developing-Node-Server), [Developing Session Manager](https://github.com/scribear/scribear/wiki/Developing-Session-Manager), and [Developing Transcription Service](https://github.com/scribear/scribear/wiki/Developing-Transcription-Service), plus the full [Documentation](https://github.com/scribear/scribear/wiki/Documentation) page for the API/protocol/config reference.
 
